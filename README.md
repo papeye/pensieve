@@ -1,3 +1,7 @@
+<p>
+  <img src="pensieve.png" alt="Pensieve logo" width="120" align="left" style="margin-right: 16px;" />
+</p>
+
 # Pensieve
 
 A persistent, AI-agent-powered knowledge base for storing discoveries, insights, and anything you don't want to forget across sessions. Named after [Dumbledore's memory basin](https://harrypotter.fandom.com/wiki/Pensieve) — you pour thoughts in, pull them out later.
