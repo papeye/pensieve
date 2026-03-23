@@ -36,35 +36,29 @@ Everything is stored on GitHub. There is no local clone — the agent reads and 
 
 Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [GitHub CLI](https://cli.github.com) (`gh`), authenticated.
 
-1. **Create a new private repo** on GitHub — go to [github.com/new](https://github.com/new), name it whatever you like (e.g. `pensieve`), set it to **Private**, and create it empty (no README, no `.gitignore`).
+1. **Create your repo from this template** — click [**Use this template**](https://github.com/papeye/pensieve/generate) above, name it whatever you like (e.g. `pensieve`), and set it to **Private**.
 
-2. **Clone this repo, run setup, delete the clone:**
+2. **Clone your new repo, run setup, delete the clone:**
 
    ```bash
-   git clone https://github.com/papeye/pensieve.git
-   cd pensieve
-   ./setup.sh YOUR_USERNAME/YOUR_REPO
+   git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
+   cd YOUR_REPO
+   ./setup.sh
    cd ..
-   rm -rf pensieve
+   rm -rf YOUR_REPO
    ```
 
-That's it. The setup script pushes the initial pensieve structure to your repo, installs two global Claude Code commands that talk directly to it via `gh` API, and you're done. The local clone is only needed for this one-time setup.
+That's it. The setup script cleans up template files from your repo (examples, logo, this README), resets the index, installs two global Claude Code commands, and you're done. The local clone is only needed for this one-time setup.
 
 ## How it works under the hood
 
 ```
-Your GitHub repo (the source of truth):
+Your GitHub repo after setup:
+├── CLAUDE.md           # Agent instructions
 ├── index.md            # Central index — table of all memories with titles, tags, and summaries
 ├── memories/           # Individual memory files
 │   └── *.md
-│
-Also in the repo but only used for setup:
-├── README.md
-├── CLAUDE.md
-├── setup.sh
-└── commands/           # Command templates (installed globally by setup.sh)
-    ├── pensieve-add.md
-    └── pensieve-search.md
+└── .gitignore
 ```
 
 **Memory files** are markdown with YAML frontmatter (title, date, tags, source). They're structured for agent consumption — information-dense, tagged for discoverability, with cross-references to related memories. The agent presents this information to you in a human-friendly way when you search.
