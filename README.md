@@ -36,7 +36,7 @@ Everything is stored on GitHub. There is no local clone — the agent reads and 
 
 Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [GitHub CLI](https://cli.github.com) (`gh`), authenticated.
 
-1. **Create your own repo** from this template — click [Use this template](https://github.com/papeye/pensieve/generate) on GitHub, or fork it.
+1. **Create your own private copy** — click [Import this repo](https://github.com/new/import?url=https://github.com/papeye/pensieve) on GitHub, set the owner to your account, and choose **Private**.
 
 2. **Clone, run setup, delete the clone:**
 
