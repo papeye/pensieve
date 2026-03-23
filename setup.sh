@@ -16,15 +16,17 @@ if ! gh auth status &> /dev/null; then
   exit 1
 fi
 
-# Get target repo from argument
+# Get target repo from argument (defaults to current repo via gh)
 GITHUB_REPO="$1"
 if [ -z "$GITHUB_REPO" ]; then
-  echo "Usage: ./setup.sh <owner/repo>"
-  echo ""
-  echo "Example: ./setup.sh myusername/pensieve"
-  echo ""
-  echo "The repo must already exist on GitHub (can be private)."
-  exit 1
+  GITHUB_REPO=$(gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null) || true
+  if [ -z "$GITHUB_REPO" ]; then
+    echo "Usage: ./setup.sh <owner/repo>"
+    echo ""
+    echo "Example: ./setup.sh myusername/pensieve"
+    exit 1
+  fi
+  echo "Detected repo: $GITHUB_REPO"
 fi
 
 # Validate the target repo exists on GitHub
@@ -34,27 +36,72 @@ if ! gh repo view "$GITHUB_REPO" &> /dev/null; then
   exit 1
 fi
 
-# Push initial pensieve content (index, memories dir, CLAUDE.md) to the target repo
-echo "Pushing pensieve structure to github.com/$GITHUB_REPO ..."
+# Clean up template files that aren't needed in the user's pensieve
+echo "Cleaning up template files from github.com/$GITHUB_REPO ..."
 
-push_file() {
+delete_file() {
   local file="$1"
-  local content
-  content=$(base64 < "$SCRIPT_DIR/$file")
-  # Check if file already exists in target repo
-  if gh api "repos/$GITHUB_REPO/contents/$file" &> /dev/null; then
-    echo "  $file already exists, skipping"
-  else
-    gh api --method PUT "repos/$GITHUB_REPO/contents/$file" \
-      -f message="Initialize pensieve: $file" \
-      -f content="$content" > /dev/null
-    echo "  $file pushed"
+  local sha
+  sha=$(gh api "repos/$GITHUB_REPO/contents/$file" --jq '.sha' 2>/dev/null) || true
+  if [ -n "$sha" ]; then
+    gh api --method DELETE "repos/$GITHUB_REPO/contents/$file" \
+      -f message="pensieve setup: remove template file $file" \
+      -f sha="$sha" > /dev/null
+    echo "  deleted $file"
   fi
 }
 
-push_file "CLAUDE.md"
-push_file "index.md"
-push_file "memories/.gitkeep"
+# Delete template-only files
+delete_file "setup.sh"
+delete_file "pensieve.png"
+delete_file "commands/pensieve-add.md"
+delete_file "commands/pensieve-search.md"
+delete_file "README.md"
+delete_file "LICENSE"
+
+# Delete example memory files
+echo "Removing example memories ..."
+memories=$(gh api "repos/$GITHUB_REPO/contents/memories" --jq '.[].name' 2>/dev/null) || true
+for file in $memories; do
+  if [ "$file" != ".gitkeep" ]; then
+    delete_file "memories/$file"
+  fi
+done
+
+# Reset index.md to empty
+echo "Resetting index ..."
+index_sha=$(gh api "repos/$GITHUB_REPO/contents/index.md" --jq '.sha' 2>/dev/null) || true
+cat > /tmp/pensieve_index.md << 'PENSIEVE_EOF'
+# Pensieve Index
+
+Central index of all stored memories. Each entry links to a file in `memories/` with a brief summary.
+
+<!-- FORMAT: | filename | date | title | tags | summary | -->
+
+| File | Date | Title | Tags | Summary |
+|------|------|-------|------|---------|
+PENSIEVE_EOF
+
+if [ -n "$index_sha" ]; then
+  gh api --method PUT "repos/$GITHUB_REPO/contents/index.md" \
+    -f message="pensieve setup: reset index" \
+    -f content="$(base64 < /tmp/pensieve_index.md)" \
+    -f sha="$index_sha" > /dev/null
+else
+  gh api --method PUT "repos/$GITHUB_REPO/contents/index.md" \
+    -f message="pensieve setup: reset index" \
+    -f content="$(base64 < /tmp/pensieve_index.md)" > /dev/null
+fi
+echo "  index.md reset"
+rm -f /tmp/pensieve_index.md
+
+# Ensure memories/.gitkeep exists
+if ! gh api "repos/$GITHUB_REPO/contents/memories/.gitkeep" &> /dev/null; then
+  gh api --method PUT "repos/$GITHUB_REPO/contents/memories/.gitkeep" \
+    -f message="pensieve setup: add memories/.gitkeep" \
+    -f content="$(printf '' | base64)" > /dev/null
+  echo "  added memories/.gitkeep"
+fi
 
 # Install commands globally
 mkdir -p ~/.claude/commands
