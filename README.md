@@ -36,19 +36,19 @@ Everything is stored on GitHub. There is no local clone — the agent reads and 
 
 Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [GitHub CLI](https://cli.github.com) (`gh`), authenticated.
 
-1. **Create your own private copy** — click [Import this repo](https://github.com/new/import?url=https://github.com/papeye/pensieve) on GitHub, set the owner to your account, and choose **Private**.
+1. **Create a new private repo** on GitHub — go to [github.com/new](https://github.com/new), name it whatever you like (e.g. `pensieve`), set it to **Private**, and create it empty (no README, no `.gitignore`).
 
-2. **Clone, run setup, delete the clone:**
+2. **Clone this repo, run setup, delete the clone:**
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/pensieve.git
+   git clone https://github.com/papeye/pensieve.git
    cd pensieve
-   ./setup.sh
+   ./setup.sh YOUR_USERNAME/YOUR_REPO
    cd ..
    rm -rf pensieve
    ```
 
-That's it. The setup script detects your GitHub repo from the git remote, installs two global Claude Code commands that talk directly to it via `gh` API, and you're done. The local clone is only needed for this one-time setup.
+That's it. The setup script pushes the initial pensieve structure to your repo, installs two global Claude Code commands that talk directly to it via `gh` API, and you're done. The local clone is only needed for this one-time setup.
 
 ## How it works under the hood
 

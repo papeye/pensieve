@@ -16,18 +16,45 @@ if ! gh auth status &> /dev/null; then
   exit 1
 fi
 
-# Extract GitHub owner/repo from git remote
-REMOTE_URL=$(git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null)
-if [ -z "$REMOTE_URL" ]; then
-  echo "Error: No git remote 'origin' found. Make sure you cloned your own fork."
+# Get target repo from argument
+GITHUB_REPO="$1"
+if [ -z "$GITHUB_REPO" ]; then
+  echo "Usage: ./setup.sh <owner/repo>"
+  echo ""
+  echo "Example: ./setup.sh myusername/pensieve"
+  echo ""
+  echo "The repo must already exist on GitHub (can be private)."
   exit 1
 fi
 
-GITHUB_REPO=$(echo "$REMOTE_URL" | sed -E 's|.*github\.com[:/]([^/]+/[^/.]+)(\.git)?$|\1|')
-if [ -z "$GITHUB_REPO" ]; then
-  echo "Error: Could not parse GitHub repo from: $REMOTE_URL"
+# Validate the target repo exists on GitHub
+if ! gh repo view "$GITHUB_REPO" &> /dev/null; then
+  echo "Error: Could not access github.com/$GITHUB_REPO"
+  echo "Make sure the repo exists and you have access to it."
   exit 1
 fi
+
+# Push initial pensieve content (index, memories dir, CLAUDE.md) to the target repo
+echo "Pushing pensieve structure to github.com/$GITHUB_REPO ..."
+
+push_file() {
+  local file="$1"
+  local content
+  content=$(base64 < "$SCRIPT_DIR/$file")
+  # Check if file already exists in target repo
+  if gh api "repos/$GITHUB_REPO/contents/$file" &> /dev/null; then
+    echo "  $file already exists, skipping"
+  else
+    gh api --method PUT "repos/$GITHUB_REPO/contents/$file" \
+      -f message="Initialize pensieve: $file" \
+      -f content="$content" > /dev/null
+    echo "  $file pushed"
+  fi
+}
+
+push_file "CLAUDE.md"
+push_file "index.md"
+push_file "memories/.gitkeep"
 
 # Install commands globally
 mkdir -p ~/.claude/commands
@@ -44,6 +71,6 @@ echo "  /pensieve-add [instruction]   Save a memory"
 echo "  /pensieve-search [query]      Search your memories"
 echo ""
 echo "All data lives on GitHub — no local clone needed."
-echo "You can safely delete this directory:"
-echo "  rm -rf $SCRIPT_DIR"
+echo "You can safely delete this local clone:"
+echo "  cd .. && rm -rf $(basename "$SCRIPT_DIR")"
 echo ""
