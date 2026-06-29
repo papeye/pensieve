@@ -9,7 +9,7 @@ Pensieve is a **template repository** for a persistent, agent-operated knowledge
 Critically, there are **two distinct roles** for this repo, and most confusion comes from conflating them:
 
 1. **As a template (this repo, `papeye/pensieve`)** — holds the command *templates*, the example memories, the setup script, logo, and docs. This is the source of truth that gets edited and maintained.
-2. **As a deployed pensieve (the user's repo after `setup.sh`)** — the template-only files (`setup.sh`, `README.md`, `LICENSE`, `pensieve.png`, `commands/`, example memories) are deleted by setup; `index.md` is reset to empty. What remains is the live knowledge base that the installed slash commands read from and write to.
+2. **As a deployed pensieve (the user's repo after `setup.sh`)** — the template-only files (`setup.sh`, `README.md`, `LICENSE`, `pensieve.png`, `commands/`, `mcp/`, example memories) are deleted by setup; `index.md` is reset to empty. What remains is the live knowledge base that the installed slash commands read from and write to.
 
 ## Architecture
 
@@ -23,6 +23,8 @@ Critically, there are **two distinct roles** for this repo, and most confusion c
 
 - **GitHub API writes need the file SHA for updates.** Creating a file omits `-f sha=`; updating an existing file requires fetching its current SHA first (`gh api .../contents/<path> --jq '.sha'`). This is the single most error-prone part of the command logic.
 
+- **`mcp/` is an alternate front-end, not part of a live pensieve.** It's a dependency-free MCP server that exposes the same pensieve over tools + prompts to non-Claude-Code clients (Desktop, web, mobile). Same architecture: it talks to GitHub via the Contents API (here through `fetch` in `mcp/src/github.ts`, not `gh`), and the model still does all the reasoning. The prompts in `mcp/src/pensieve.ts` are ports of `commands/*.md`. One shared `mcp/src/rpc.ts` dispatcher serves both a Node stdio entry and a Cloudflare Worker entry. Users self-host it; `setup.sh` deletes `mcp/` from the deployed data repo (via the recursive `delete_dir`).
+
 ## Conventions
 
 - Memory filenames: `YYYY-MM-DD-descriptive-kebab-case-name.md`.
@@ -33,4 +35,4 @@ Critically, there are **two distinct roles** for this repo, and most confusion c
 
 ## Maintaining this template
 
-When changing how commands behave, edit `commands/*.md` (the templates), not `~/.claude/commands/`. When changing what `setup.sh` deletes or installs, keep the delete list in sync with which files are template-only vs. part of a live pensieve. The example memories in `memories/` and the `index.md` entries exist to demonstrate the format to new users; they are removed by `setup.sh`, so they double as the canonical format reference.
+When changing how commands behave, edit `commands/*.md` (the templates), not `~/.claude/commands/` — and mirror the change in the corresponding prompt in `mcp/src/pensieve.ts`, since the two front-ends must stay behaviorally identical. When changing what `setup.sh` deletes or installs, keep the delete list in sync with which files are template-only vs. part of a live pensieve. The example memories in `memories/` and the `index.md` entries exist to demonstrate the format to new users; they are removed by `setup.sh`, so they double as the canonical format reference.

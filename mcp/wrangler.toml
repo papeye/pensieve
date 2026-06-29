@@ -1,0 +1,18 @@
+# Cloudflare Worker config for the remote Pensieve MCP server.
+#
+# Deploy from this directory:
+#   npm install
+#   npx wrangler deploy
+#
+# Then set your secrets (do NOT commit these):
+#   npx wrangler secret put GITHUB_TOKEN     # fine-grained PAT, contents read & write
+#   npx wrangler secret put MCP_AUTH_TOKEN   # any random string; required to call the endpoint
+#
+# GITHUB_REPO is not a secret, so set it here:
+name = "pensieve-mcp"
+main = "src/worker.ts"
+compatibility_date = "2024-09-23"
+
+[vars]
+GITHUB_REPO = "OWNER/REPO"   # <-- change to your pensieve repo, e.g. "papeye/my-pensieve"
+# GITHUB_BRANCH = "main"     # optional; omit to use the repo default branch

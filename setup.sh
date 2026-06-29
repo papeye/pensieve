@@ -51,6 +51,21 @@ delete_file() {
   fi
 }
 
+# Recursively delete a directory (the Contents API has no directory delete).
+delete_dir() {
+  local dir="$1"
+  local items
+  items=$(gh api "repos/$GITHUB_REPO/contents/$dir" --jq '.[] | "\(.type)\t\(.path)"' 2>/dev/null) || return 0
+  while IFS=$'\t' read -r type path; do
+    [ -z "$path" ] && continue
+    if [ "$type" = "dir" ]; then
+      delete_dir "$path"
+    else
+      delete_file "$path"
+    fi
+  done <<< "$items"
+}
+
 # Delete template-only files
 delete_file "setup.sh"
 delete_file "pensieve.png"
@@ -58,6 +73,9 @@ delete_file "commands/pensieve-add.md"
 delete_file "commands/pensieve-search.md"
 delete_file "README.md"
 delete_file "LICENSE"
+
+# Delete the MCP server (template-only — users deploy it from the template repo)
+delete_dir "mcp"
 
 # Delete example memory files
 echo "Removing example memories ..."
