@@ -77,7 +77,10 @@ export const tools: ToolDef[] = [
   {
     name: "write_memory",
     description:
-      "Create or update a memory file in memories/. Automatically handles the GitHub SHA, so the same call works for new and existing files. Remember to also update the index with write_index.",
+      "Create or update a memory file in memories/. Automatically handles the GitHub SHA, so the same call works for new and existing files. " +
+      "IMPORTANT: adding a memory is ALWAYS an explicit, user-initiated action. Only call this after the user has invoked the pensieve-add prompt or has clearly and explicitly asked you to save something. " +
+      "Never save proactively, never infer on your own that something is worth remembering, and never call this during ordinary conversation. " +
+      "Before creating a new memory, call read_index and prefer updating an existing memory on the same topic over creating a near-duplicate. After writing, keep the index in sync with write_index.",
     inputSchema: {
       type: "object",
       properties: {
@@ -105,7 +108,7 @@ export const tools: ToolDef[] = [
   {
     name: "write_index",
     description:
-      "Overwrite index.md with new content. Use after writing a memory to keep the index in sync. Read the current index first, then write back the full updated table (newest first).",
+      "Overwrite index.md with new content. Only used as the follow-up to a user-initiated write_memory (see its constraints) to keep the index in sync — never write the index during ordinary conversation. Read the current index first, then write back the full updated table (newest first).",
     inputSchema: {
       type: "object",
       properties: {

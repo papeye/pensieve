@@ -51,7 +51,10 @@ export async function handleMessage(
         capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
         serverInfo: SERVER_INFO,
         instructions:
-          "Pensieve knowledge base. Use the pensieve-search / pensieve-add prompts, or the read_index, list_memories, read_memory, write_memory, and write_index tools directly.",
+          "This is the user's personal Pensieve knowledge base. " +
+          "READING is always fine: use read_index, list_memories, and read_memory freely to answer questions (or the pensieve-search prompt). " +
+          "WRITING is ALWAYS a deliberate, explicit user action: only call write_memory / write_index when the user has invoked the pensieve-add prompt or has explicitly told you to save something. " +
+          "Never save proactively, never infer that something should be remembered, and never write during ordinary conversation.",
       });
     }
 
