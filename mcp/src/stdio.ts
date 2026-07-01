@@ -31,6 +31,10 @@ function main() {
 
   const rl = createInterface({ input: process.stdin });
 
+  // Process messages strictly in order: each message is fully handled (and its
+  // response written) before the next begins. This keeps dependent calls
+  // (write_memory then read_memory) from racing if a client pipelines them.
+  let queue = Promise.resolve();
   rl.on("line", (line) => {
     const trimmed = line.trim();
     if (!trimmed) return;
@@ -41,14 +45,14 @@ function main() {
       process.stderr.write(`pensieve-mcp: skipping unparseable line\n`);
       return;
     }
-    // Handle sequentially-awaited but don't block the readline loop.
-    void handleMessage(msg, gh)
-      .then((res) => {
+    queue = queue.then(async () => {
+      try {
+        const res = await handleMessage(msg, gh);
         if (res) process.stdout.write(JSON.stringify(res) + "\n");
-      })
-      .catch((e) => {
+      } catch (e) {
         process.stderr.write(`pensieve-mcp: ${e instanceof Error ? e.message : e}\n`);
-      });
+      }
+    });
   });
 
   process.stderr.write(`pensieve-mcp: stdio server ready (repo ${process.env.GITHUB_REPO})\n`);
