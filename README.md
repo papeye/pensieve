@@ -50,6 +50,17 @@ Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [GitH
 
 That's it. The setup script cleans up template files from your repo (examples, logo, this README), resets the index, installs two global Claude Code commands, and you're done. The local clone is only needed for this one-time setup.
 
+## Use it beyond Claude Code (Desktop / web / mobile)
+
+The slash commands above are Claude Code only. To reach the same pensieve from the **Claude Desktop app, Claude web, or mobile**, deploy the bundled [MCP server](mcp/) — a small, dependency-free Model Context Protocol server that exposes your pensieve as tools (and the same add/search prompts) to any MCP client.
+
+You self-host your own instance (one deployment = your repo + your token). Two paths:
+
+- **Local (stdio)** — runs on your machine, zero hosting, Claude Desktop only.
+- **Remote (Cloudflare Worker)** — free tier, works in Desktop, web, and mobile as a custom connector.
+
+See [`mcp/README.md`](mcp/) for step-by-step setup. (`setup.sh` removes the `mcp/` folder from your data repo, so deploy it from this template repo or your local clone before cleanup.)
+
 ## How it works under the hood
 
 ```
